@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zorr.pro Assembler Schedule (55-Hour Cycle)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --active-bg: #0c4a6e;
+      --active-border: #38bdf8;
+      --badge: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .live-banner {
+      background: var(--active-bg);
+      border: 1px solid var(--active-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .live-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .live-recipe { font-size: 1.25rem; font-weight: 700; }
+    .countdown-box {
+      background: var(--bg);
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-align: right;
+      border: 1px solid var(--border);
+    }
+    .countdown-time { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .controls { margin-bottom: 16px; }
+    input[type="search"] {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="search"]:focus { border-color: var(--accent); }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); background: rgba(15, 23, 42, 0.5); }
+    tr:last-child td { border-bottom: none; }
+    tr.active-row { background: var(--active-bg); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--badge);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .arrow { color: var(--accent); font-weight: 700; margin: 0 6px; }
+    .utc-sub { display: block; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Zorr.pro Assembler Schedule</h1>
+        <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
+      </div>
+      <div class="subtitle" id="tz-display"></div>
+    </header>
+
+    <section class="live-banner">
+      <div>
+        <div class="live-label">Currently Active Recipe (Slot <span id="active-slot">--</span>)</div>
+        <div class="live-recipe" id="active-recipe-text">Loading...</div>
+      </div>
+      <div class="countdown-box">
+        <div class="subtitle">Next rotation in</div>
+        <div class="countdown-time" id="countdown">--:--</div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <input type="search" id="search" placeholder="Filter by petal name or recipe # (e.g. Nuke, Yggdrasil, #26)..." />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (Local / UTC)</th>
+            <th>Slot / ID</th>
+            <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
+          </tr>
+        </thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const RECIPES = {
+      1: ["4 × Light + 1 × Honey", "5 × Pollen"],
+      2: ["4 × Diamond + 2 × Salt", "1 × Amethyst"],
+      3: ["2 × Silk", "2 × Toilet Paper"],
+      4: ["1 × Moon", "30 × Rock"],
+      5: ["1 × Mirror", "3 × Glass"],
+      6: ["6 × Sand", "2 × Glass"],
+      7: ["2 × Bomb + 6 × Fire", "1 × Fire Bomb"],
+      8: ["1 × Bomb + 6 × Gas", "1 × Gas Bomb"],
+      9: ["1 × Bomb + 2 × Icicle", "1 × Cryo Bomb"],
+      10: ["1 × Bomb + 5 × Bubble", "1 × Bubble Bomb"],
+      11: ["2 × Missile + 1 × Fire", "2 × Hel Missile"],
+      12: ["2 × Missile + 1 × Gas", "2 × Viper"],
+      13: ["6 × Stinger + 2 × Blood", "1 × Blood Stinger"],
+      14: ["1 × Honey + 2 × Blood", "1 × Hel Honey"],
+      15: ["1 × Honey + 1 × Gas", "1 × Irey"],
+      16: ["3 × Rock + 1 × Obsidian", "1 × Moon"],
+      17: ["5 × Poo + 2 × Acid", "1 × Latrine"],
+      18: ["5 × Missile + 1 × Heavy", "1 × Spikeball"],
+      19: ["1 × Ring", "1 × Diamond + 1 × Ring Magnet"],
+      20: ["5 × Light + 1 × Rose", "1 × Dahlia"],
+      21: ["10 × Leaf + 5 × Palm Leaf", "1 × Yggdrasil"],
+      22: ["2 × Stick", "1 × Plank"],
+      23: ["4 × Third Eye", "1 × Eyeball"],
+      24: ["2 × Disc + 5 × Rubber", "1 × Bugatti"],
+      25: ["6 × Fang + 2 × Blood Rose", "1 × Vampire Fang"],
+      26: ["8 × Bomb", "1 × Nuke"],
+      27: ["2 × Scythe + 5 × Blood", "2 × Blood Scythe"],
+      28: ["2 × Yggdrasil + 1 × Orb", "1 × Bloom"],
+      29: ["2 × RNA", "1 × DNA"],
+      30: ["1 × DNA", "2 × RNA"],
+      31: ["1 × DNA + 1 × RNA", "20 × Chromosome"],
+      32: ["2 × Lightning + 2 × Lithium", "3 × Fractal"],
+      33: ["5 × Rock + 1 × Fire", "1 × Magma"],
+      34: ["1 × Orb + 10 × Marble", "1 × Magic Marble + 1 × Glass"],
+      35: ["1 × Nitrogen + 2 × Oxygen", "2 × Bomb"],
+      36: ["1 × Plasma + 2 × Uranium + 2 × Plutonium", "2 × Nuke"],
+      37: ["1 × Wind + 2 × Rock", "4 × Sand"],
+      38: ["2 × Wind + 2 × Snowflake + 2 × Fire + 2 × Gas", "1 × Elemental"],
+      39: ["2 × Knife + 1 × Stick", "1 × Scythe"],
+      40: ["1 × Kitty + 1 × Scythe", "3 × Blood + 5 × Bone + 1 × Feather + 1 × Sad"],
+      41: ["10 × Cactus + 1 × Plasma", "1 × Golden Cactus"],
+      42: ["3 × Glass + 1 × Bomb", "1 × Pipe Bomb + 1 × Heavy"],
+      43: ["1 × Hot Water + 2 × Nitrogen", "2 × Acid"],
+      44: ["1 × Hot Water + 2 × Fire", "3 × Lava"],
+      45: ["2 × Disc + 1 × Fire", "1 × DVD"],
+      46: ["3 × Salt + 1 × Gamma Ray", "2 × Stardust"],
+      47: ["4 × Cactus + 1 × Thorn", "3 × Pinecone"],
+      48: ["2 × Obsidian + 3 × Rock", "15 × Glass"],
+      49: ["1 × Moon + 1 × Bomb", "1 × Singularity + 3 × Heavy + 5 × Rock"],
+      50: ["2 × Clover + 1 × Rubber", "1 × Dice"],
+      51: ["1 × Magic Missile + 2 × Magic Fire", "1 × Magic Hel Missile"],
+      52: ["2 × Stardust + 1 × Torch", "1 × Laser"],
+      53: ["1 × Moon + 5 × Rock + 1 × Disc + 1 × Cutter", "1 × Pyrite"],
+      54: ["1 × Magic Missile + 1 × Magic Bomb", "1 × Magic Rocket"],
+      55: ["4 × Corn + 2 × Blood", "2 × Blood Corn"]
+    };
+
+    const ROTATION = [
+      5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+      25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
+      44, 45, 46, 47, 48, 49, 1, 2, 3, 4, 50, 51, 52, 53, 54, 55
+    ];
+
+    let lastHourBlock = -1;
+
+    function formatLocal(ms) {
+      return new Date(ms).toLocaleString([], {
+        weekday: "short", month: "short", day: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function formatUTC(ms) {
+      return new Date(ms).toISOString().slice(11, 16) + " UTC";
+    }
+
+    function renderSchedule() {
+      const now = Date.now();
+      const currentHourBlock = Math.floor(now / 3600000);
+      lastHourBlock = currentHourBlock;
+
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const tbody = document.getElementById("schedule-body");
+      tbody.innerHTML = "";
+
+      for (let offset = 0; offset < 55; offset++) {
+        const hourBlock = currentHourBlock + offset;
+        const slotIndex = ((hourBlock % 55) + 55) % 55;
+        const recipeId = ROTATION[slotIndex];
+        const [ingredients, result] = RECIPES[recipeId];
+        const slotStartMs = hourBlock * 3600000;
+
+        if (offset === 0) {
+          document.getElementById("active-slot").textContent = `${slotIndex + 1}/55 (#${recipeId})`;
+          document.getElementById("active-recipe-text").innerHTML = `${ingredients} <span class="arrow">→</span> ${result}`;
+        }
+
+        const searchable = `#${recipeId} ${ingredients} ${result}`.toLowerCase();
+        if (query && !searchable.includes(query)) continue;
+
+        const tr = document.createElement("tr");
+        if (offset === 0) tr.className = "active-row";
+
+        tr.innerHTML = `
+          <td>
+            <strong>${formatLocal(slotStartMs)}</strong>
+            <span class="utc-sub">${formatUTC(slotStartMs)} ${offset === 0 ? "• NOW" : `(+${offset}h)`}</span>
+          </td>
+          <td><span class="badge">#${recipeId}</span></td>
+          <td>${ingredients} <span class="arrow">→</span> <strong>${result}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function updateClock() {
+      const now = Date.now();
+      const currentHourBlock = Math.floor(now / 3600000);
+      if (currentHourBlock !== lastHourBlock) {
+        renderSchedule();
+      }
+      const nextHourMs = (currentHourBlock + 1) * 3600000;
+      const diffSec = Math.max(0, Math.floor((nextHourMs - now) / 1000));
+
+      const mins = String(Math.floor(diffSec / 60)).padStart(2, "0");
+      const secs = String(diffSec % 60).padStart(2, "0");
+      document.getElementById("countdown").textContent = `${mins}:${secs}`;
+    }
+
+    document.getElementById("tz-display").textContent =
+      "Timezone: " + Intl.DateTimeFormat().resolvedOptions().timeZone;
+    document.getElementById("search").addEventListener("input", renderSchedule);
+
+    renderSchedule();
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
