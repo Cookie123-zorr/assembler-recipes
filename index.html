@@ -26,7 +26,7 @@
       line-height: 1.5;
       padding: 20px;
     }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -157,23 +157,22 @@
       letter-spacing: 0.08em;
       color: var(--accent);
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 8px;
     }
-    .live-recipe { font-size: 1.25rem; font-weight: 700; }
     .next-elemental {
-      margin-top: 6px;
-      font-size: 0.82rem;
+      margin-top: 10px;
+      font-size: 0.85rem;
       color: var(--muted);
     }
     .countdown-box {
       background: var(--bg);
-      padding: 10px 16px;
+      padding: 12px 18px;
       border-radius: 8px;
       text-align: right;
       border: 1px solid var(--border);
     }
     .countdown-time {
-      font-size: 1.35rem;
+      font-size: 1.45rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
@@ -197,12 +196,16 @@
       overflow-x: auto;
     }
     table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th {
       font-size: 0.8rem;
       text-transform: uppercase;
       color: var(--muted);
       background: rgba(15, 23, 42, 0.5);
+    }
+    td:first-child {
+      white-space: nowrap;
+      width: 210px;
     }
     tr:last-child td { border-bottom: none; }
     tr.active-row { background: var(--active-bg); }
@@ -214,8 +217,89 @@
       background: var(--gold-active-bg);
       box-shadow: inset 4px 0 0 var(--gold-border);
     }
-    .arrow { color: var(--accent); font-weight: 700; margin: 0 6px; }
-    .utc-sub { display: block; font-size: 0.8rem; color: var(--muted); }
+    .utc-sub { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* Visual Recipe Cards */
+    .recipe-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .recipe-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .petal-chip {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .petal-chip:hover {
+      transform: scale(1.06);
+      border-color: var(--accent);
+      z-index: 2;
+    }
+    .live-banner .petal-chip {
+      width: 88px;
+      height: 88px;
+    }
+    .petal-chip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .petal-qty {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      line-height: 1.25;
+      pointer-events: none;
+    }
+    .petal-fallback {
+      display: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .petal-chip.img-missing .petal-fallback {
+      display: block;
+    }
+    .op-symbol {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 1.1rem;
+      user-select: none;
+    }
+    .arrow-symbol {
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 1.45rem;
+      margin: 0 6px;
+      user-select: none;
+    }
   </style>
 </head>
 <body>
@@ -256,7 +340,7 @@
     <section class="live-banner" id="live-banner">
       <div>
         <div class="live-label">Currently Active Recipe</div>
-        <div class="live-recipe" id="active-recipe-text">Loading...</div>
+        <div id="active-recipe-visual">Loading...</div>
         <div class="next-elemental" id="next-elemental-text"></div>
       </div>
       <div class="countdown-box">
@@ -274,7 +358,7 @@
         <thead>
           <tr>
             <th>Time (Local / UTC)</th>
-            <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
+            <th>Ingredients → Crafted Item</th>
           </tr>
         </thead>
         <tbody id="schedule-body"></tbody>
@@ -347,6 +431,43 @@
       25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
       44, 45, 46, 47, 48, 49, 1, 2, 3, 4, 50, 51, 52, 53, 54, 55
     ];
+
+    function petalImagePath(name) {
+      const slug = name.trim().toLowerCase().replace(/\s+/g, "_");
+      return `super_${slug}_200x200.png`;
+    }
+
+    function parseItems(str) {
+      return str.split("+").map(part => {
+        const match = part.trim().match(/^(\d+)\s*×\s*(.+)$/);
+        if (match) {
+          return { qty: match[1], name: match[2].trim() };
+        }
+        return { qty: "1", name: part.trim() };
+      });
+    }
+
+    function renderItemGroupHTML(items) {
+      return items.map((item, idx) => {
+        const imgSrc = petalImagePath(item.name);
+        const plus = idx > 0 ? `<span class="op-symbol">+</span>` : "";
+        return `${plus}<div class="petal-chip" title="${item.qty} × ${item.name}">
+          <img src="${imgSrc}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('img-missing');" />
+          <span class="petal-fallback">${item.name}</span>
+          <span class="petal-qty">×${item.qty}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function buildVisualRecipeHTML(ingredientsStr, resultStr) {
+      const ingItems = parseItems(ingredientsStr);
+      const resItems = parseItems(resultStr);
+      return `<div class="recipe-flow">
+        <div class="recipe-group">${renderItemGroupHTML(ingItems)}</div>
+        <span class="arrow-symbol">→</span>
+        <div class="recipe-group">${renderItemGroupHTML(resItems)}</div>
+      </div>`;
+    }
 
     const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     let selectedTz = localStorage.getItem("zorr_tz") || detectedTz;
@@ -579,9 +700,10 @@
           nextElementalOffset = offset;
         }
 
+        const visualHTML = buildVisualRecipeHTML(ingredients, result);
+
         if (offset === 0) {
-          document.getElementById("active-recipe-text").innerHTML =
-            `${ingredients} <span class="arrow">→</span> ${result}`;
+          document.getElementById("active-recipe-visual").innerHTML = visualHTML;
           banner.classList.toggle("elemental-banner", isElemental);
           if (isElemental && alertEnabled && lastNotifiedHour !== currentHourBlock) {
             lastNotifiedHour = currentHourBlock;
@@ -601,7 +723,7 @@
             <strong>${formatLocal(slotStartMs)}</strong>
             <span class="utc-sub">${formatUTC(slotStartMs)} ${offset === 0 ? "• NOW" : `(+${offset}h)`}</span>
           </td>
-          <td>${ingredients} <span class="arrow">→</span> <strong>${result}</strong></td>
+          <td>${visualHTML}</td>
         `;
         tbody.appendChild(tr);
       }
