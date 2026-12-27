@@ -14,9 +14,9 @@
       --accent: #38bdf8;
       --active-bg: #0c4a6e;
       --active-border: #38bdf8;
-      --gold: #facc15;
-      --gold-bg: rgba(250, 204, 21, 0.22);
-      --gold-border: rgba(250, 204, 21, 0.55);
+      --gold-bg: rgba(234, 179, 8, 0.22);
+      --gold-border: #eab308;
+      --gold-active-bg: rgba(234, 179, 8, 0.34);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -26,12 +26,98 @@
       line-height: 1.5;
       padding: 20px;
     }
-    .container { max-width: 920px; margin: 0 auto; }
+    .page-layout {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr) 270px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+        max-width: 960px;
+      }
+      .side-panel {
+        max-width: 420px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+    .side-panel {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (max-width: 1180px) {
+      .side-panel { position: static; }
+    }
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .game-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .game-score {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .game-canvas-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .game-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .game-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 34px);
+      gap: 4px;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .dpad button {
+      padding: 6px 0;
+      font-size: 0.8rem;
+    }
+    .container { width: 100%; }
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 16px;
       margin-bottom: 24px;
       padding-bottom: 16px;
@@ -42,130 +128,98 @@
     .header-controls {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
     }
     .control-group {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      position: relative;
     }
-    .tz-control {
-      min-width: 260px;
-    }
-    .control-group label {
-      font-size: 0.75rem;
+    .control-label {
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
-    .tz-input-wrap {
+    .tz-wrapper {
       position: relative;
-      display: flex;
-      align-items: center;
+      width: 230px;
     }
-    .tz-search-input {
+    .tz-input {
       width: 100%;
-      padding: 8px 32px 8px 12px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       outline: none;
-      height: 38px;
     }
-    .tz-search-input:focus {
-      border-color: var(--accent);
-    }
-    .tz-clear-btn {
-      position: absolute;
-      right: 8px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1rem;
-      cursor: pointer;
-      padding: 2px 4px;
-      line-height: 1;
-    }
-    .tz-clear-btn:hover {
-      color: var(--text);
-    }
+    .tz-input:focus { border-color: var(--accent); }
     .tz-dropdown {
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      max-height: 260px;
+      max-height: 240px;
       overflow-y: auto;
-      background: var(--card);
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      z-index: 100;
-      display: none;
-    }
-    .tz-dropdown.open {
-      display: block;
-    }
-    .tz-option {
-      padding: 8px 12px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
-    }
-    .tz-option:last-child {
-      border-bottom: none;
-    }
-    .tz-option:hover, .tz-option.highlighted {
-      background: var(--active-bg);
-    }
-    .tz-option.selected {
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .tz-offset-tag {
-      font-size: 0.75rem;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .tz-empty {
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-align: center;
-    }
-    .clock-toggle {
-      display: inline-flex;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      overflow: hidden;
-      height: 38px;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
-    .clock-toggle button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 0 12px;
+    .tz-dropdown.open { display: block; }
+    .tz-option {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+    }
+    .tz-option:last-child { border-bottom: none; }
+    .tz-option:hover, .tz-option.highlighted {
+      background: var(--active-bg);
+      color: var(--accent);
+    }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .clock-toggle button:hover {
-      color: var(--text);
+    .btn:hover { border-color: var(--accent); }
+    .btn.alert-active {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: #fde047;
     }
-    .clock-toggle button.active {
-      background: var(--accent);
-      color: #0f172a;
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--card);
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--active-bg);
+      color: var(--accent);
     }
     .live-banner {
       background: var(--active-bg);
@@ -180,9 +234,8 @@
       gap: 16px;
     }
     .live-banner.elemental-banner {
-      background: linear-gradient(135deg, rgba(161, 98, 7, 0.65), rgba(250, 204, 21, 0.25));
-      border-color: var(--gold);
-      box-shadow: 0 0 20px rgba(250, 204, 21, 0.18);
+      background: var(--gold-active-bg);
+      border-color: var(--gold-border);
     }
     .live-label {
       font-size: 0.75rem;
@@ -192,7 +245,12 @@
       font-weight: 700;
       margin-bottom: 4px;
     }
-    .live-recipe { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .live-recipe { font-size: 1.25rem; font-weight: 700; }
+    .next-elemental {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
     .countdown-box {
       background: var(--bg);
       padding: 10px 16px;
@@ -200,7 +258,12 @@
       text-align: right;
       border: 1px solid var(--border);
     }
-    .countdown-time { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .countdown-time {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
     .controls { margin-bottom: 16px; }
     input[type="search"] {
       width: 100%;
@@ -221,82 +284,133 @@
     }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
-    th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); background: rgba(15, 23, 42, 0.5); }
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.5);
+    }
     tr:last-child td { border-bottom: none; }
     tr.active-row { background: var(--active-bg); }
     tr.elemental-row {
       background: var(--gold-bg);
-      box-shadow: inset 4px 0 0 var(--gold);
+      box-shadow: inset 4px 0 0 var(--gold-border);
     }
-    tr.elemental-row td {
-      border-bottom-color: var(--gold-border);
-    }
-    tr.elemental-row.active-row {
-      background: linear-gradient(90deg, rgba(250, 204, 21, 0.3), rgba(12, 74, 110, 0.7));
+    tr.active-row.elemental-row {
+      background: var(--gold-active-bg);
+      box-shadow: inset 4px 0 0 var(--gold-border);
     }
     .arrow { color: var(--accent); font-weight: 700; margin: 0 6px; }
     .utc-sub { display: block; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Zorr.pro Assembler Schedule</h1>
-        <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
+  <div class="page-layout">
+    <!-- Left Side Mini-Game: Petal Snake -->
+    <aside class="side-panel" aria-label="Petal Snake Mini-Game">
+      <div class="game-header">
+        <span class="game-title">Petal Snake</span>
+        <span class="game-score">Score: <strong id="snake-score">0</strong> | Best: <strong id="snake-best">0</strong></span>
       </div>
-      <div class="header-controls">
-        <div class="control-group tz-control" id="tz-control">
-          <label for="tz-search">Your Time Zone</label>
-          <div class="tz-input-wrap">
-            <input
-              type="text"
-              id="tz-search"
-              class="tz-search-input"
-              placeholder="Search city, region, or UTC..."
-              autocomplete="off"
-              aria-label="Search time zone"
-            />
-            <button type="button" id="tz-clear" class="tz-clear-btn" title="Show all time zones">▾</button>
-          </div>
-          <div id="tz-dropdown" class="tz-dropdown" role="listbox"></div>
+      <div class="game-canvas-wrap">
+        <canvas id="snake-canvas" width="236" height="236"></canvas>
+      </div>
+      <div class="game-controls">
+        <span class="game-hint">WASD / Arrows</span>
+        <button type="button" class="btn" id="snake-start-btn" style="padding: 5px 10px; font-size: 0.78rem;">Start / Reset</button>
+      </div>
+      <div class="dpad">
+        <div></div>
+        <button type="button" class="btn" data-dir="UP">▲</button>
+        <div></div>
+        <button type="button" class="btn" data-dir="LEFT">◀</button>
+        <button type="button" class="btn" data-dir="DOWN">▼</button>
+        <button type="button" class="btn" data-dir="RIGHT">▶</button>
+      </div>
+    </aside>
+
+    <!-- Main Center Schedule -->
+    <main class="container">
+      <header>
+        <div>
+          <h1>Zorr.pro Assembler Schedule</h1>
+          <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
         </div>
-        <div class="control-group">
-          <label>Clock Format</label>
-          <div class="clock-toggle" role="group" aria-label="Clock Format">
-            <button type="button" id="btn-12h">12h</button>
-            <button type="button" id="btn-24h">24h</button>
+
+        <div class="header-controls">
+          <div class="control-group">
+            <span class="control-label">Your Time Zone</span>
+            <div class="tz-wrapper" id="tz-wrapper">
+              <input type="text" class="tz-input" id="tz-search" placeholder="Search city or GMT..." autocomplete="off" />
+              <div class="tz-dropdown" id="tz-dropdown"></div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Clock</span>
+            <div class="segmented" role="group" aria-label="Clock format">
+              <button type="button" id="btn-12h">12h</button>
+              <button type="button" id="btn-24h">24h</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Elemental Alert</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn" id="alert-toggle">Enable Alert</button>
+              <button type="button" class="btn" id="alert-test" style="display:none;">Test</button>
+            </div>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <section class="live-banner" id="live-banner">
-      <div>
-        <div class="live-label">Currently Active Recipe</div>
-        <div class="live-recipe" id="active-recipe-text">Loading...</div>
-      </div>
-      <div class="countdown-box">
-        <div class="subtitle">Next rotation in</div>
-        <div class="countdown-time" id="countdown">--:--</div>
-      </div>
-    </section>
+      <section class="live-banner" id="live-banner">
+        <div>
+          <div class="live-label">Currently Active Recipe</div>
+          <div class="live-recipe" id="active-recipe-text">Loading...</div>
+          <div class="next-elemental" id="next-elemental-text"></div>
+        </div>
+        <div class="countdown-box">
+          <div class="subtitle">Next rotation in</div>
+          <div class="countdown-time" id="countdown">--:--</div>
+        </div>
+      </section>
 
-    <div class="controls">
-      <input type="search" id="search" placeholder="Filter by petal name (e.g. Nuke, Yggdrasil, Elemental)..." />
-    </div>
+      <div class="controls">
+        <input type="search" id="search" placeholder="Filter by petal name (e.g. Elemental, Nuke, Yggdrasil)..." />
+      </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th id="time-col-header">Time (Selected TZ / UTC)</th>
-            <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
-          </tr>
-        </thead>
-        <tbody id="schedule-body"></tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time (Local / UTC)</th>
+              <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-body"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Right Side Mini-Game: Bubble Breaker -->
+    <aside class="side-panel" aria-label="Bubble Breaker Mini-Game">
+      <div class="game-header">
+        <span class="game-title">Bubble Breaker</span>
+        <span class="game-score">Score: <strong id="breakout-score">0</strong> | Best: <strong id="breakout-best">0</strong></span>
+      </div>
+      <div class="game-canvas-wrap">
+        <canvas id="breakout-canvas" width="236" height="260"></canvas>
+      </div>
+      <div class="game-controls">
+        <span class="game-hint">Mouse / ◀ ▶ Keys</span>
+        <button type="button" class="btn" id="breakout-start-btn" style="padding: 5px 10px; font-size: 0.78rem;">Start / Reset</button>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button type="button" class="btn" id="paddle-left" style="flex:1; padding:6px;">◀ Left</button>
+        <button type="button" class="btn" id="paddle-right" style="flex:1; padding:6px;">Right ▶</button>
+      </div>
+    </aside>
   </div>
 
   <script>
@@ -358,258 +472,218 @@
       55: ["4 × Corn + 2 × Blood", "2 × Blood Corn"]
     };
 
+    const ELEMENTAL_RECIPE_ID = 38;
     const ROTATION = [
       5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
       25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
       44, 45, 46, 47, 48, 49, 1, 2, 3, 4, 50, 51, 52, 53, 54, 55
     ];
 
-    const COMMON_TIMEZONES = [
-      "UTC",
-      "America/New_York",
-      "America/Chicago",
-      "America/Denver",
-      "America/Los_Angeles",
-      "America/Anchorage",
-      "Pacific/Honolulu",
-      "America/Toronto",
-      "America/Vancouver",
-      "America/Sao_Paulo",
-      "America/Argentina/Buenos_Aires",
-      "Europe/London",
-      "Europe/Dublin",
-      "Europe/Paris",
-      "Europe/Berlin",
-      "Europe/Madrid",
-      "Europe/Rome",
-      "Europe/Warsaw",
-      "Europe/Athens",
-      "Europe/Moscow",
-      "Africa/Cairo",
-      "Africa/Johannesburg",
-      "Asia/Dubai",
-      "Asia/Kolkata",
-      "Asia/Bangkok",
-      "Asia/Singapore",
-      "Asia/Shanghai",
-      "Asia/Hong_Kong",
-      "Asia/Taipei",
-      "Asia/Seoul",
-      "Asia/Tokyo",
-      "Australia/Perth",
-      "Australia/Adelaide",
-      "Australia/Sydney",
-      "Pacific/Auckland"
-    ];
-
     const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    let selectedTz = localStorage.getItem("zorr_selected_tz") || detectedTz;
-    let use24Hour = localStorage.getItem("zorr_use_24h") === "true";
+    let selectedTz = localStorage.getItem("zorr_tz") || detectedTz;
+    let use12Hour = localStorage.getItem("zorr_12h") !== "false";
+    let alertEnabled = localStorage.getItem("zorr_elemental_alert") === "true";
+    let lastNotifiedHour = -1;
     let lastHourBlock = -1;
-    let allTimezones = [];
-    let highlightedIndex = -1;
 
-    function getShortOffset(tz) {
-      try {
-        const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: tz,
-          timeZoneName: "shortOffset"
-        }).formatToParts(new Date());
-        const tzPart = parts.find(p => p.type === "timeZoneName");
-        return tzPart ? tzPart.value : "";
-      } catch (e) {
-        return "";
-      }
-    }
-
-    function formatTzDisplay(tz) {
-      const clean = tz.replace(/_/g, " ");
-      return tz === detectedTz ? `${clean} (Auto)` : clean;
-    }
-
-    function initControls() {
-      let tzList = [];
-      if (typeof Intl.supportedValuesOf === "function") {
+    function getAllTimeZones() {
+      const zones = typeof Intl.supportedValuesOf === "function"
+        ? Intl.supportedValuesOf("timeZone")
+        : ["UTC", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Europe/London", "Europe/Paris", "Asia/Tokyo", "Asia/Seoul", "Australia/Sydney"];
+      if (!zones.includes("UTC")) zones.unshift("UTC");
+      if (!zones.includes(detectedTz)) zones.unshift(detectedTz);
+      const now = new Date();
+      return zones.map(tz => {
+        let offset = "";
         try {
-          tzList = ["UTC", ...Intl.supportedValuesOf("timeZone").filter(tz => tz !== "UTC")];
-        } catch (e) {
-          tzList = [...COMMON_TIMEZONES];
-        }
-      } else {
-        tzList = [...COMMON_TIMEZONES];
-      }
-
-      if (!tzList.includes(detectedTz)) tzList.unshift(detectedTz);
-      if (!tzList.includes(selectedTz)) tzList.unshift(selectedTz);
-
-      allTimezones = tzList.map(tz => {
-        const offset = getShortOffset(tz);
-        const label = formatTzDisplay(tz);
-        return {
-          id: tz,
-          label,
-          offset,
-          searchText: `${tz} ${label} ${offset}`.toLowerCase()
-        };
+          const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(now);
+          const tzPart = parts.find(p => p.type === "timeZoneName");
+          offset = tzPart ? tzPart.value : "";
+        } catch (e) {}
+        return { id: tz, label: offset ? `${tz.replace(/_/g, " ")} (${offset})` : tz.replace(/_/g, " ") };
       });
+    }
 
-      const tzInput = document.getElementById("tz-search");
-      const tzDropdown = document.getElementById("tz-dropdown");
-      const tzClear = document.getElementById("tz-clear");
-      const tzControl = document.getElementById("tz-control");
+    const ALL_TZS = getAllTimeZones();
+    const tzSearch = document.getElementById("tz-search");
+    const tzDropdown = document.getElementById("tz-dropdown");
+    let highlightedIndex = -1;
+    let filteredTzs = ALL_TZS;
 
-      tzInput.value = formatTzDisplay(selectedTz);
+    function syncTzInputDisplay() {
+      const found = ALL_TZS.find(z => z.id === selectedTz);
+      tzSearch.value = found ? found.label : selectedTz;
+    }
 
-      function renderTzOptions(filterText = "") {
-        const q = filterText.trim().toLowerCase();
-        const matches = q
-          ? allTimezones.filter(item => item.searchText.includes(q))
-          : allTimezones;
+    function renderTzDropdown(filterText) {
+      const q = filterText.trim().toLowerCase();
+      filteredTzs = q ? ALL_TZS.filter(z => z.label.toLowerCase().includes(q) || z.id.toLowerCase().includes(q)) : ALL_TZS;
+      tzDropdown.innerHTML = "";
+      highlightedIndex = -1;
+      filteredTzs.slice(0, 80).forEach((z, idx) => {
+        const div = document.createElement("div");
+        div.className = "tz-option";
+        div.textContent = z.label;
+        div.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          selectTimeZone(z.id);
+        });
+        tzDropdown.appendChild(div);
+      });
+      tzDropdown.classList.add("open");
+    }
 
-        tzDropdown.innerHTML = "";
-        highlightedIndex = -1;
+    function selectTimeZone(tzId) {
+      selectedTz = tzId;
+      localStorage.setItem("zorr_tz", tzId);
+      syncTzInputDisplay();
+      tzDropdown.classList.remove("open");
+      renderSchedule();
+    }
 
-        if (matches.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "tz-empty";
-          empty.textContent = "No matching time zones";
-          tzDropdown.appendChild(empty);
-          return;
-        }
+    tzSearch.addEventListener("focus", () => {
+      tzSearch.select();
+      renderTzDropdown("");
+    });
+    tzSearch.addEventListener("input", () => renderTzDropdown(tzSearch.value));
+    tzSearch.addEventListener("blur", () => {
+      setTimeout(() => {
+        tzDropdown.classList.remove("open");
+        syncTzInputDisplay();
+      }, 150);
+    });
+    tzSearch.addEventListener("keydown", (e) => {
+      const items = tzDropdown.querySelectorAll(".tz-option");
+      if (!items.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        highlightedIndex = (highlightedIndex + 1) % items.length;
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        highlightedIndex = (highlightedIndex - 1 + items.length) % items.length;
+      } else if (e.key === "Enter" && highlightedIndex >= 0) {
+        e.preventDefault();
+        selectTimeZone(filteredTzs[highlightedIndex].id);
+        return;
+      } else {
+        return;
+      }
+      items.forEach((el, i) => el.classList.toggle("highlighted", i === highlightedIndex));
+      items[highlightedIndex].scrollIntoView({ block: "nearest" });
+    });
 
-        matches.slice(0, 100).forEach((item, idx) => {
-          const div = document.createElement("div");
-          div.className = "tz-option" + (item.id === selectedTz ? " selected" : "");
-          div.dataset.tz = item.id;
-          div.innerHTML = `
-            <span>${item.label}</span>
-            <span class="tz-offset-tag">${item.offset}</span>
-          `;
-          div.addEventListener("mousedown", (e) => {
-            e.preventDefault();
-            selectTimezone(item.id);
-          });
-          tzDropdown.appendChild(div);
+    const btn12h = document.getElementById("btn-12h");
+    const btn24h = document.getElementById("btn-24h");
+    function updateClockButtons() {
+      btn12h.classList.toggle("active", use12Hour);
+      btn24h.classList.toggle("active", !use12Hour);
+    }
+    btn12h.addEventListener("click", () => {
+      use12Hour = true;
+      localStorage.setItem("zorr_12h", "true");
+      updateClockButtons();
+      renderSchedule();
+    });
+    btn24h.addEventListener("click", () => {
+      use12Hour = false;
+      localStorage.setItem("zorr_12h", "false");
+      updateClockButtons();
+      renderSchedule();
+    });
+
+    const alertToggle = document.getElementById("alert-toggle");
+    const alertTest = document.getElementById("alert-test");
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function sendElementalNotification(isTest = false) {
+      playChime();
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(isTest ? "Test: Elemental Alert Active!" : "Elemental Recipe is LIVE!", {
+          body: "2 × Wind + 2 × Snowflake + 2 × Fire + 2 × Gas → 1 × Elemental"
         });
       }
-
-      function selectTimezone(tz) {
-        selectedTz = tz;
-        localStorage.setItem("zorr_selected_tz", selectedTz);
-        tzInput.value = formatTzDisplay(selectedTz);
-        tzDropdown.classList.remove("open");
-        renderSchedule();
-      }
-
-      tzInput.addEventListener("focus", () => {
-        tzInput.select();
-        renderTzOptions("");
-        tzDropdown.classList.add("open");
-      });
-
-      tzInput.addEventListener("input", () => {
-        renderTzOptions(tzInput.value);
-        tzDropdown.classList.add("open");
-      });
-
-      tzInput.addEventListener("keydown", (e) => {
-        const options = tzDropdown.querySelectorAll(".tz-option");
-        if (!options.length) return;
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          highlightedIndex = (highlightedIndex + 1) % options.length;
-          options.forEach((el, i) => el.classList.toggle("highlighted", i === highlightedIndex));
-          options[highlightedIndex].scrollIntoView({ block: "nearest" });
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          highlightedIndex = (highlightedIndex - 1 + options.length) % options.length;
-          options.forEach((el, i) => el.classList.toggle("highlighted", i === highlightedIndex));
-          options[highlightedIndex].scrollIntoView({ block: "nearest" });
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          const target = highlightedIndex >= 0 ? options[highlightedIndex] : options[0];
-          if (target) selectTimezone(target.dataset.tz);
-        } else if (e.key === "Escape") {
-          tzInput.value = formatTzDisplay(selectedTz);
-          tzDropdown.classList.remove("open");
-        }
-      });
-
-      tzInput.addEventListener("blur", () => {
-        setTimeout(() => {
-          tzInput.value = formatTzDisplay(selectedTz);
-          tzDropdown.classList.remove("open");
-        }, 120);
-      });
-
-      tzClear.addEventListener("mousedown", (e) => {
-        e.preventDefault();
-        if (tzDropdown.classList.contains("open")) {
-          tzDropdown.classList.remove("open");
-          tzInput.blur();
-        } else {
-          tzInput.focus();
-        }
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!tzControl.contains(e.target)) {
-          tzDropdown.classList.remove("open");
-        }
-      });
-
-      const btn12 = document.getElementById("btn-12h");
-      const btn24 = document.getElementById("btn-24h");
-
-      function updateToggleButtons() {
-        btn12.classList.toggle("active", !use24Hour);
-        btn24.classList.toggle("active", use24Hour);
-      }
-
-      btn12.addEventListener("click", () => {
-        use24Hour = false;
-        localStorage.setItem("zorr_use_24h", "false");
-        updateToggleButtons();
-        renderSchedule();
-      });
-
-      btn24.addEventListener("click", () => {
-        use24Hour = true;
-        localStorage.setItem("zorr_use_24h", "true");
-        updateToggleButtons();
-        renderSchedule();
-      });
-
-      updateToggleButtons();
     }
 
-    function formatSelectedTz(ms, tz) {
-      const opts = {
-        timeZone: tz,
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: !use24Hour,
-        timeZoneName: "short"
-      };
+    function updateAlertUI() {
+      const granted = ("Notification" in window) && Notification.permission === "granted";
+      if (alertEnabled && granted) {
+        alertToggle.textContent = "Alert On";
+        alertToggle.classList.add("alert-active");
+        alertTest.style.display = "inline-block";
+      } else {
+        alertEnabled = false;
+        alertToggle.textContent = "Enable Alert";
+        alertToggle.classList.remove("alert-active");
+        alertTest.style.display = "none";
+      }
+    }
+
+    alertToggle.addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        alert("Desktop notifications are not supported in this browser.");
+        return;
+      }
+      if (alertEnabled) {
+        alertEnabled = false;
+        localStorage.setItem("zorr_elemental_alert", "false");
+        updateAlertUI();
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        alertEnabled = true;
+        localStorage.setItem("zorr_elemental_alert", "true");
+        updateAlertUI();
+      }
+    });
+    alertTest.addEventListener("click", () => sendElementalNotification(true));
+
+    function formatLocal(ms) {
       try {
-        return new Date(ms).toLocaleString("en-US", opts);
+        return new Date(ms).toLocaleString("en-US", {
+          timeZone: selectedTz,
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: use12Hour
+        });
       } catch (e) {
-        delete opts.timeZone;
-        return new Date(ms).toLocaleString("en-US", opts);
+        return new Date(ms).toLocaleString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: use12Hour
+        });
       }
     }
 
     function formatUTC(ms) {
-      const utcTime = new Date(ms).toLocaleTimeString("en-US", {
+      return new Date(ms).toLocaleString("en-US", {
         timeZone: "UTC",
         hour: "2-digit",
         minute: "2-digit",
-        hour12: !use24Hour
-      });
-      return `${utcTime} UTC`;
+        hour12: use12Hour
+      }) + " UTC";
     }
 
     function renderSchedule() {
@@ -617,12 +691,12 @@
       const currentHourBlock = Math.floor(now / 3600000);
       lastHourBlock = currentHourBlock;
 
-      const shortTzLabel = selectedTz.split("/").pop().replace(/_/g, " ");
-      document.getElementById("time-col-header").textContent = `Time (${shortTzLabel} / UTC)`;
-
       const query = document.getElementById("search").value.trim().toLowerCase();
       const tbody = document.getElementById("schedule-body");
+      const banner = document.getElementById("live-banner");
       tbody.innerHTML = "";
+
+      let nextElementalOffset = null;
 
       for (let offset = 0; offset < 55; offset++) {
         const hourBlock = currentHourBlock + offset;
@@ -630,12 +704,20 @@
         const recipeId = ROTATION[slotIndex];
         const [ingredients, result] = RECIPES[recipeId];
         const slotStartMs = hourBlock * 3600000;
-        const isElemental = recipeId === 38;
+        const isElemental = recipeId === ELEMENTAL_RECIPE_ID;
+
+        if (isElemental && offset > 0 && nextElementalOffset === null) {
+          nextElementalOffset = offset;
+        }
 
         if (offset === 0) {
-          const banner = document.getElementById("live-banner");
+          document.getElementById("active-recipe-text").innerHTML =
+            `${ingredients} <span class="arrow">→</span> ${result}`;
           banner.classList.toggle("elemental-banner", isElemental);
-          document.getElementById("active-recipe-text").innerHTML = `${ingredients} <span class="arrow">→</span> ${result}`;
+          if (isElemental && alertEnabled && lastNotifiedHour !== currentHourBlock) {
+            lastNotifiedHour = currentHourBlock;
+            sendElementalNotification(false);
+          }
         }
 
         const searchable = `${ingredients} ${result}`.toLowerCase();
@@ -647,12 +729,21 @@
 
         tr.innerHTML = `
           <td>
-            <strong>${formatSelectedTz(slotStartMs, selectedTz)}</strong>
+            <strong>${formatLocal(slotStartMs)}</strong>
             <span class="utc-sub">${formatUTC(slotStartMs)} ${offset === 0 ? "• NOW" : `(+${offset}h)`}</span>
           </td>
           <td>${ingredients} <span class="arrow">→</span> <strong>${result}</strong></td>
         `;
         tbody.appendChild(tr);
+      }
+
+      const activeId = ROTATION[((currentHourBlock % 55) + 55) % 55];
+      const nextElText = document.getElementById("next-elemental-text");
+      if (activeId === ELEMENTAL_RECIPE_ID) {
+        nextElText.textContent = "Elemental is currently active right now!";
+      } else if (nextElementalOffset !== null) {
+        const nextMs = (currentHourBlock + nextElementalOffset) * 3600000;
+        nextElText.textContent = `Next Elemental: ${formatLocal(nextMs)} (in ${nextElementalOffset}h)`;
       }
     }
 
@@ -669,12 +760,313 @@
       document.getElementById("countdown").textContent = `${mins}:${secs}`;
     }
 
-    initControls();
+    syncTzInputDisplay();
+    updateClockButtons();
+    updateAlertUI();
     document.getElementById("search").addEventListener("input", renderSchedule);
-
     renderSchedule();
     updateClock();
     setInterval(updateClock, 1000);
+
+    // ================= MINI-GAME 1: PETAL SNAKE =================
+    (function initSnake() {
+      const canvas = document.getElementById("snake-canvas");
+      const ctx = canvas.getContext("2d");
+      const grid = 14;
+      const tile = canvas.width / grid;
+      let snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+      let dir = { x: 1, y: 0 };
+      let nextDir = { x: 1, y: 0 };
+      let food = { x: 10, y: 7, isGold: false };
+      let score = 0;
+      let best = Number(localStorage.getItem("zorr_snake_best") || 0);
+      let running = false;
+      let gameOver = false;
+      document.getElementById("snake-best").textContent = best;
+
+      function placeFood() {
+        while (true) {
+          const fx = Math.floor(Math.random() * grid);
+          const fy = Math.floor(Math.random() * grid);
+          if (!snake.some(s => s.x === fx && s.y === fy)) {
+            food = { x: fx, y: fy, isGold: Math.random() < 0.25 };
+            break;
+          }
+        }
+      }
+
+      function resetSnake() {
+        snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        score = 0;
+        gameOver = false;
+        running = true;
+        document.getElementById("snake-score").textContent = score;
+        placeFood();
+        draw();
+      }
+
+      function setDirection(d) {
+        if (!running && !gameOver) running = true;
+        if (d === "UP" && dir.y === 0) nextDir = { x: 0, y: -1 };
+        if (d === "DOWN" && dir.y === 0) nextDir = { x: 0, y: 1 };
+        if (d === "LEFT" && dir.x === 0) nextDir = { x: -1, y: 0 };
+        if (d === "RIGHT" && dir.x === 0) nextDir = { x: 1, y: 0 };
+      }
+
+      function step() {
+        if (!running) {
+          draw();
+          return;
+        }
+        dir = nextDir;
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (head.x < 0 || head.x >= grid || head.y < 0 || head.y >= grid || snake.some(s => s.x === head.x && s.y === head.y)) {
+          running = false;
+          gameOver = true;
+          draw();
+          return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += food.isGold ? 3 : 1;
+          document.getElementById("snake-score").textContent = score;
+          if (score > best) {
+            best = score;
+            localStorage.setItem("zorr_snake_best", best);
+            document.getElementById("snake-best").textContent = best;
+          }
+          placeFood();
+        } else {
+          snake.pop();
+        }
+        draw();
+      }
+
+      function draw() {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "rgba(51, 65, 85, 0.25)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i < grid; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * tile, 0);
+          ctx.lineTo(i * tile, canvas.height);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i * tile);
+          ctx.lineTo(canvas.width, i * tile);
+          ctx.stroke();
+        }
+
+        // Draw Petal Food
+        ctx.fillStyle = food.isGold ? "#eab308" : "#22c55e";
+        ctx.beginPath();
+        ctx.arc(food.x * tile + tile / 2, food.y * tile + tile / 2, tile * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Snake
+        snake.forEach((seg, idx) => {
+          ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7";
+          ctx.beginPath();
+          ctx.roundRect(seg.x * tile + 1.5, seg.y * tile + 1.5, tile - 3, tile - 3, 4);
+          ctx.fill();
+        });
+
+        if (!running) {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(gameOver ? `Game Over (${score})` : "Click Start to Play", canvas.width / 2, canvas.height / 2);
+        }
+      }
+
+      document.getElementById("snake-start-btn").addEventListener("click", resetSnake);
+      document.querySelectorAll("[data-dir]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (gameOver) resetSnake();
+          setDirection(btn.dataset.dir);
+        });
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement.tagName === "INPUT") return;
+        const k = e.key.toLowerCase();
+        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
+          if (k.startsWith("arrow")) e.preventDefault();
+          if (gameOver) resetSnake();
+          if (k === "w" || k === "arrowup") setDirection("UP");
+          if (k === "s" || k === "arrowdown") setDirection("DOWN");
+          if (k === "a" || k === "arrowleft") setDirection("LEFT");
+          if (k === "d" || k === "arrowright") setDirection("RIGHT");
+        }
+      });
+
+      draw();
+      setInterval(step, 145);
+    })();
+
+    // ================= MINI-GAME 2: BUBBLE BREAKER =================
+    (function initBreakout() {
+      const canvas = document.getElementById("breakout-canvas");
+      const ctx = canvas.getContext("2d");
+      let paddleW = 56, paddleH = 8;
+      let paddleX = (canvas.width - paddleW) / 2;
+      let ballX = canvas.width / 2, ballY = canvas.height - 28;
+      let dx = 2.1, dy = -2.1;
+      const ballR = 5;
+      const rows = 4, cols = 6;
+      const brickW = 32, brickH = 12, pad = 5, offTop = 26, offLeft = 9;
+      const rowColors = ["#eab308", "#a855f7", "#38bdf8", "#22c55e"];
+      let bricks = [];
+      let score = 0;
+      let best = Number(localStorage.getItem("zorr_breakout_best") || 0);
+      let running = false;
+      let statusMsg = "Click Start to Play";
+      let leftPressed = false, rightPressed = false;
+      document.getElementById("breakout-best").textContent = best;
+
+      function buildBricks() {
+        bricks = [];
+        for (let r = 0; r < rows; r++) {
+          bricks[r] = [];
+          for (let c = 0; c < cols; c++) {
+            bricks[r][c] = { alive: true, color: rowColors[r] };
+          }
+        }
+      }
+
+      function resetBreakout() {
+        paddleX = (canvas.width - paddleW) / 2;
+        ballX = canvas.width / 2;
+        ballY = canvas.height - 28;
+        dx = (Math.random() > 0.5 ? 1 : -1) * 2.1;
+        dy = -2.1;
+        score = 0;
+        document.getElementById("breakout-score").textContent = score;
+        buildBricks();
+        running = true;
+      }
+
+      function loop() {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        let remaining = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const b = bricks[r][c];
+            if (!b.alive) continue;
+            remaining++;
+            const bx = offLeft + c * (brickW + pad);
+            const by = offTop + r * (brickH + pad);
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, brickW, brickH, 3);
+            ctx.fill();
+
+            if (running && ballX + ballR > bx && ballX - ballR < bx + brickW && ballY + ballR > by && ballY - ballR < by + brickH) {
+              dy = -dy;
+              b.alive = false;
+              score += (rows - r) * 5;
+              document.getElementById("breakout-score").textContent = score;
+              if (score > best) {
+                best = score;
+                localStorage.setItem("zorr_breakout_best", best);
+                document.getElementById("breakout-best").textContent = best;
+              }
+            }
+          }
+        }
+
+        if (running && remaining === 0) {
+          buildBricks();
+          dx *= 1.1;
+          dy *= 1.1;
+        }
+
+        // Paddle
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.roundRect(paddleX, canvas.height - 16, paddleW, paddleH, 4);
+        ctx.fill();
+
+        // Ball
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (running) {
+          if (leftPressed && paddleX > 0) paddleX -= 4.2;
+          if (rightPressed && paddleX < canvas.width - paddleW) paddleX += 4.2;
+
+          ballX += dx;
+          ballY += dy;
+
+          if (ballX - ballR < 0 || ballX + ballR > canvas.width) dx = -dx;
+          if (ballY - ballR < 0) dy = -dy;
+
+          if (ballY + ballR >= canvas.height - 16 && ballY - ballR <= canvas.height - 8 && ballX >= paddleX && ballX <= paddleX + paddleW) {
+            const hitPos = (ballX - (paddleX + paddleW / 2)) / (paddleW / 2);
+            dx = hitPos * 2.8;
+            dy = -Math.abs(dy);
+          } else if (ballY + ballR > canvas.height) {
+            running = false;
+            statusMsg = `Game Over (${score})`;
+          }
+        } else {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(statusMsg, canvas.width / 2, canvas.height / 2);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      document.getElementById("breakout-start-btn").addEventListener("click", resetBreakout);
+
+      canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const relX = (e.clientX - rect.left) * scaleX;
+        paddleX = Math.max(0, Math.min(canvas.width - paddleW, relX - paddleW / 2));
+      });
+
+      const leftBtn = document.getElementById("paddle-left");
+      const rightBtn = document.getElementById("paddle-right");
+      leftBtn.addEventListener("mousedown", () => leftPressed = true);
+      leftBtn.addEventListener("mouseup", () => leftPressed = false);
+      leftBtn.addEventListener("mouseleave", () => leftPressed = false);
+      leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); leftPressed = true; });
+      leftBtn.addEventListener("touchend", () => leftPressed = false);
+
+      rightBtn.addEventListener("mousedown", () => rightPressed = true);
+      rightBtn.addEventListener("mouseup", () => rightPressed = false);
+      rightBtn.addEventListener("mouseleave", () => rightPressed = false);
+      rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); rightPressed = true; });
+      rightBtn.addEventListener("touchend", () => rightPressed = false);
+
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement.tagName === "INPUT") return;
+        if (e.key === "ArrowLeft") leftPressed = true;
+        if (e.key === "ArrowRight") rightPressed = true;
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft") leftPressed = false;
+        if (e.key === "ArrowRight") rightPressed = false;
+      });
+
+      buildBricks();
+      loop();
+    })();
   </script>
 </body>
 </html>
