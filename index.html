@@ -49,9 +49,10 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      position: relative;
     }
     .tz-control {
-      min-width: 230px;
+      min-width: 260px;
     }
     .control-group label {
       font-size: 0.75rem;
@@ -60,18 +61,87 @@
       color: var(--muted);
       font-weight: 600;
     }
-    select {
-      padding: 8px 12px;
+    .tz-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .tz-search-input {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       font-size: 0.9rem;
       outline: none;
-      cursor: pointer;
       height: 38px;
     }
-    select:focus { border-color: var(--accent); }
+    .tz-search-input:focus {
+      border-color: var(--accent);
+    }
+    .tz-clear-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 2px 4px;
+      line-height: 1;
+    }
+    .tz-clear-btn:hover {
+      color: var(--text);
+    }
+    .tz-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: none;
+    }
+    .tz-dropdown.open {
+      display: block;
+    }
+    .tz-option {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    }
+    .tz-option:last-child {
+      border-bottom: none;
+    }
+    .tz-option:hover, .tz-option.highlighted {
+      background: var(--active-bg);
+    }
+    .tz-option.selected {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .tz-offset-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tz-empty {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
     .clock-toggle {
       display: inline-flex;
       background: var(--card);
@@ -176,9 +246,20 @@
         <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
       </div>
       <div class="header-controls">
-        <div class="control-group tz-control">
-          <label for="tz-select">Your Time Zone</label>
-          <select id="tz-select"></select>
+        <div class="control-group tz-control" id="tz-control">
+          <label for="tz-search">Your Time Zone</label>
+          <div class="tz-input-wrap">
+            <input
+              type="text"
+              id="tz-search"
+              class="tz-search-input"
+              placeholder="Search city, region, or UTC..."
+              autocomplete="off"
+              aria-label="Search time zone"
+            />
+            <button type="button" id="tz-clear" class="tz-clear-btn" title="Show all time zones">▾</button>
+          </div>
+          <div id="tz-dropdown" class="tz-dropdown" role="listbox"></div>
         </div>
         <div class="control-group">
           <label>Clock Format</label>
@@ -325,11 +406,29 @@
     let selectedTz = localStorage.getItem("zorr_selected_tz") || detectedTz;
     let use24Hour = localStorage.getItem("zorr_use_24h") === "true";
     let lastHourBlock = -1;
+    let allTimezones = [];
+    let highlightedIndex = -1;
+
+    function getShortOffset(tz) {
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          timeZoneName: "shortOffset"
+        }).formatToParts(new Date());
+        const tzPart = parts.find(p => p.type === "timeZoneName");
+        return tzPart ? tzPart.value : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function formatTzDisplay(tz) {
+      const clean = tz.replace(/_/g, " ");
+      return tz === detectedTz ? `${clean} (Auto)` : clean;
+    }
 
     function initControls() {
-      const select = document.getElementById("tz-select");
       let tzList = [];
-
       if (typeof Intl.supportedValuesOf === "function") {
         try {
           tzList = ["UTC", ...Intl.supportedValuesOf("timeZone").filter(tz => tz !== "UTC")];
@@ -343,18 +442,120 @@
       if (!tzList.includes(detectedTz)) tzList.unshift(detectedTz);
       if (!tzList.includes(selectedTz)) tzList.unshift(selectedTz);
 
-      tzList.forEach(tz => {
-        const opt = document.createElement("option");
-        opt.value = tz;
-        opt.textContent = tz === detectedTz ? `${tz.replace(/_/g, " ")} (Auto-detected)` : tz.replace(/_/g, " ");
-        if (tz === selectedTz) opt.selected = true;
-        select.appendChild(opt);
+      allTimezones = tzList.map(tz => {
+        const offset = getShortOffset(tz);
+        const label = formatTzDisplay(tz);
+        return {
+          id: tz,
+          label,
+          offset,
+          searchText: `${tz} ${label} ${offset}`.toLowerCase()
+        };
       });
 
-      select.addEventListener("change", (e) => {
-        selectedTz = e.target.value;
+      const tzInput = document.getElementById("tz-search");
+      const tzDropdown = document.getElementById("tz-dropdown");
+      const tzClear = document.getElementById("tz-clear");
+      const tzControl = document.getElementById("tz-control");
+
+      tzInput.value = formatTzDisplay(selectedTz);
+
+      function renderTzOptions(filterText = "") {
+        const q = filterText.trim().toLowerCase();
+        const matches = q
+          ? allTimezones.filter(item => item.searchText.includes(q))
+          : allTimezones;
+
+        tzDropdown.innerHTML = "";
+        highlightedIndex = -1;
+
+        if (matches.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "tz-empty";
+          empty.textContent = "No matching time zones";
+          tzDropdown.appendChild(empty);
+          return;
+        }
+
+        matches.slice(0, 100).forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "tz-option" + (item.id === selectedTz ? " selected" : "");
+          div.dataset.tz = item.id;
+          div.innerHTML = `
+            <span>${item.label}</span>
+            <span class="tz-offset-tag">${item.offset}</span>
+          `;
+          div.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            selectTimezone(item.id);
+          });
+          tzDropdown.appendChild(div);
+        });
+      }
+
+      function selectTimezone(tz) {
+        selectedTz = tz;
         localStorage.setItem("zorr_selected_tz", selectedTz);
+        tzInput.value = formatTzDisplay(selectedTz);
+        tzDropdown.classList.remove("open");
         renderSchedule();
+      }
+
+      tzInput.addEventListener("focus", () => {
+        tzInput.select();
+        renderTzOptions("");
+        tzDropdown.classList.add("open");
+      });
+
+      tzInput.addEventListener("input", () => {
+        renderTzOptions(tzInput.value);
+        tzDropdown.classList.add("open");
+      });
+
+      tzInput.addEventListener("keydown", (e) => {
+        const options = tzDropdown.querySelectorAll(".tz-option");
+        if (!options.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          highlightedIndex = (highlightedIndex + 1) % options.length;
+          options.forEach((el, i) => el.classList.toggle("highlighted", i === highlightedIndex));
+          options[highlightedIndex].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          highlightedIndex = (highlightedIndex - 1 + options.length) % options.length;
+          options.forEach((el, i) => el.classList.toggle("highlighted", i === highlightedIndex));
+          options[highlightedIndex].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          const target = highlightedIndex >= 0 ? options[highlightedIndex] : options[0];
+          if (target) selectTimezone(target.dataset.tz);
+        } else if (e.key === "Escape") {
+          tzInput.value = formatTzDisplay(selectedTz);
+          tzDropdown.classList.remove("open");
+        }
+      });
+
+      tzInput.addEventListener("blur", () => {
+        setTimeout(() => {
+          tzInput.value = formatTzDisplay(selectedTz);
+          tzDropdown.classList.remove("open");
+        }, 120);
+      });
+
+      tzClear.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        if (tzDropdown.classList.contains("open")) {
+          tzDropdown.classList.remove("open");
+          tzInput.blur();
+        } else {
+          tzInput.focus();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!tzControl.contains(e.target)) {
+          tzDropdown.classList.remove("open");
+        }
       });
 
       const btn12 = document.getElementById("btn-12h");
