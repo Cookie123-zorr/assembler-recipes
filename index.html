@@ -14,7 +14,9 @@
       --accent: #38bdf8;
       --active-bg: #0c4a6e;
       --active-border: #38bdf8;
-      --badge: #0f172a;
+      --gold: #facc15;
+      --gold-bg: rgba(250, 204, 21, 0.22);
+      --gold-border: rgba(250, 204, 21, 0.55);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -24,7 +26,7 @@
       line-height: 1.5;
       padding: 20px;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 920px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -49,15 +51,20 @@
       align-items: center;
       gap: 16px;
     }
+    .live-banner.elemental-banner {
+      background: linear-gradient(135deg, rgba(161, 98, 7, 0.65), rgba(250, 204, 21, 0.25));
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.18);
+    }
     .live-label {
       font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent);
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 4px;
     }
-    .live-recipe { font-size: 1.15rem; font-weight: 700; }
+    .live-recipe { font-size: 1.25rem; font-weight: 700; color: var(--text); }
     .countdown-box {
       background: var(--bg);
       padding: 10px 16px;
@@ -85,113 +92,22 @@
       overflow-x: auto;
     }
     table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
     th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); background: rgba(15, 23, 42, 0.5); }
     tr:last-child td { border-bottom: none; }
     tr.active-row { background: var(--active-bg); }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: var(--badge);
-      color: var(--accent);
-      border: 1px solid var(--border);
+    tr.elemental-row {
+      background: var(--gold-bg);
+      box-shadow: inset 4px 0 0 var(--gold);
     }
-    .recipe-flow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
+    tr.elemental-row td {
+      border-bottom-color: var(--gold-border);
     }
-    .petal-card {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
-      min-width: 74px;
-      text-decoration: none;
-      color: var(--text);
-      transition: transform 0.12s ease, border-color 0.12s ease;
+    tr.elemental-row.active-row {
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.3), rgba(12, 74, 110, 0.7));
     }
-    .petal-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-    }
-    .active-row .petal-card, .live-banner .petal-card {
-      border-color: rgba(56, 189, 248, 0.5);
-    }
-    .petal-img-wrap {
-      position: relative;
-      width: 52px;
-      height: 52px;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #2BFFA3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 4px;
-      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25);
-    }
-    .petal-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .petal-qty-badge {
-      position: absolute;
-      bottom: 2px;
-      right: 2px;
-      background: rgba(15, 23, 42, 0.88);
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-      line-height: 1.2;
-    }
-    .petal-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-align: center;
-      line-height: 1.15;
-      max-width: 76px;
-      word-wrap: break-word;
-    }
-    .result-card {
-      border-color: #38bdf8;
-      background: rgba(14, 116, 144, 0.25);
-    }
-    .result-card .petal-label {
-      color: #7dd3fc;
-      font-weight: 700;
-    }
-    .op {
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 1.1rem;
-      padding: 0 2px;
-    }
-    .arrow {
-      color: var(--accent);
-      font-weight: 800;
-      font-size: 1.35rem;
-      padding: 0 6px;
-    }
+    .arrow { color: var(--accent); font-weight: 700; margin: 0 6px; }
     .utc-sub { display: block; font-size: 0.8rem; color: var(--muted); }
-    .fallback-initials {
-      font-weight: 800;
-      font-size: 0.9rem;
-      color: #0f172a;
-      text-align: center;
-      padding: 2px;
-    }
   </style>
 </head>
 <body>
@@ -199,14 +115,14 @@
     <header>
       <div>
         <h1>Zorr.pro Assembler Schedule</h1>
-        <p class="subtitle">Single 55-hour rotation cycle with in-game petal cards starting from the current active hour</p>
+        <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
       </div>
       <div class="subtitle" id="tz-display"></div>
     </header>
 
-    <section class="live-banner">
+    <section class="live-banner" id="live-banner">
       <div>
-        <div class="live-label">Currently Active Recipe (Slot <span id="active-slot">--</span>)</div>
+        <div class="live-label">Currently Active Recipe</div>
         <div class="live-recipe" id="active-recipe-text">Loading...</div>
       </div>
       <div class="countdown-box">
@@ -216,7 +132,7 @@
     </section>
 
     <div class="controls">
-      <input type="search" id="search" placeholder="Filter by petal name or recipe # (e.g. Nuke, Yggdrasil, #26)..." />
+      <input type="search" id="search" placeholder="Filter by petal name (e.g. Nuke, Yggdrasil, Elemental)..." />
     </div>
 
     <div class="table-wrap">
@@ -224,7 +140,6 @@
         <thead>
           <tr>
             <th>Time (Local / UTC)</th>
-            <th>Slot / ID</th>
             <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
           </tr>
         </thead>
@@ -298,82 +213,6 @@
       44, 45, 46, 47, 48, 49, 1, 2, 3, 4, 50, 51, 52, 53, 54, 55
     ];
 
-    // Map petal names to exact Zorr.pro Wiki file names (Special:FilePath resolves official client renders)
-    const WIKI_FILE_OVERRIDES = {
-      "Nuke": "Zorr_Petal_Nuke_Super_Screenshot.jpg",
-      "Third Eye": "Zorr_Petal_Third_Eye_Super_Screenshot.jpg",
-      "Palm Leaf": "Zorr_Petal_Palm_Leaf_Super_Screenshot.jpg",
-      "Toilet Paper": "Zorr_Petal_Toilet_Paper_Super_Screenshot.jpg",
-      "Ring Magnet": "Zorr_Petal_Ring_Magnet_Super_Screenshot.jpg",
-      "Fire Bomb": "Zorr_Petal_Fire_Bomb_Super_Screenshot.jpg",
-      "Gas Bomb": "Zorr_Petal_Gas_Bomb_Super_Screenshot.jpg",
-      "Cryo Bomb": "Zorr_Petal_Cryo_Bomb_Super_Screenshot.jpg",
-      "Bubble Bomb": "Zorr_Petal_Bubble_Bomb_Super_Screenshot.jpg",
-      "Hel Missile": "Zorr_Petal_Hel_Missile_Super_Screenshot.jpg",
-      "Blood Stinger": "Zorr_Petal_Blood_Stinger_Super_Screenshot.jpg",
-      "Hel Honey": "Zorr_Petal_Hel_Honey_Super_Screenshot.jpg",
-      "Blood Rose": "Zorr_Petal_Blood_Rose_Super_Screenshot.jpg",
-      "Vampire Fang": "Zorr_Petal_Vampire_Fang_Super_Screenshot.jpg",
-      "Blood Scythe": "Zorr_Petal_Blood_Scythe_Super_Screenshot.jpg",
-      "Magic Marble": "Zorr_Petal_Magic_Marble_Super_Screenshot.jpg",
-      "Golden Cactus": "Zorr_Petal_Golden_Cactus_Super_Screenshot.jpg",
-      "Pipe Bomb": "Zorr_Petal_Pipe_Bomb_Super_Screenshot.jpg",
-      "Hot Water": "Zorr_Petal_Hot_Water_Super_Screenshot.jpg",
-      "Gamma Ray": "Zorr_Petal_Gamma_Ray_Super_Screenshot.jpg",
-      "Magic Missile": "Zorr_Petal_Magic_Missile_Super_Screenshot.jpg",
-      "Magic Fire": "Zorr_Petal_Magic_Fire_Super_Screenshot.jpg",
-      "Magic Hel Missile": "Zorr_Petal_Magic_Hel_Missile_Super_Screenshot.jpg",
-      "Magic Bomb": "Zorr_Petal_Magic_Bomb_Super_Screenshot.jpg",
-      "Magic Rocket": "Zorr_Petal_Magic_Rocket_Super_Screenshot.jpg",
-      "Blood Corn": "Zorr_Petal_Blood_Corn_Super_Screenshot.jpg"
-    };
-
-    function getWikiImageUrl(name) {
-      const fileName = WIKI_FILE_OVERRIDES[name] || `Zorr_Petal_${name.replace(/ /g, "_")}_Super_Screenshot.jpg`;
-      return `https://zorrpro.fandom.com/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=110`;
-    }
-
-    function getWikiPageUrl(name) {
-      const pageName = name === "Nuke" ? "Nuke_(Petal)" : name.replace(/ /g, "_");
-      return `https://zorrpro.fandom.com/wiki/${encodeURIComponent(pageName)}`;
-    }
-
-    function renderSide(expr, isResult = false) {
-      return expr.split(" + ").map(part => {
-        const [qty, ...nameParts] = part.trim().split(" × ");
-        const name = nameParts.join(" × ");
-        const imgUrl = getWikiImageUrl(name);
-        const pageUrl = getWikiPageUrl(name);
-        const initials = name.split(" ").map(w => w[0]).join("").slice(0, 3);
-        return `
-          <a class="petal-card ${isResult ? "result-card" : ""}" href="${pageUrl}" target="_blank" rel="noopener noreferrer" title="View ${name} on Zorr.pro Wiki">
-            <div class="petal-img-wrap">
-              <img
-                class="petal-img"
-                src="${imgUrl}"
-                alt="${name}"
-                loading="lazy"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-              />
-              <span class="fallback-initials" style="display:none;">${initials}</span>
-              <span class="petal-qty-badge">${qty}×</span>
-            </div>
-            <span class="petal-label">${name}</span>
-          </a>
-        `;
-      }).join('<span class="op">+</span>');
-    }
-
-    function renderFormula(ingredients, result) {
-      return `
-        <div class="recipe-flow">
-          ${renderSide(ingredients, false)}
-          <span class="arrow">→</span>
-          ${renderSide(result, true)}
-        </div>
-      `;
-    }
-
     let lastHourBlock = -1;
 
     function formatLocal(ms) {
@@ -402,25 +241,27 @@
         const recipeId = ROTATION[slotIndex];
         const [ingredients, result] = RECIPES[recipeId];
         const slotStartMs = hourBlock * 3600000;
+        const isElemental = recipeId === 38;
 
         if (offset === 0) {
-          document.getElementById("active-slot").textContent = `${slotIndex + 1}/55 (#${recipeId})`;
-          document.getElementById("active-recipe-text").innerHTML = renderFormula(ingredients, result);
+          const banner = document.getElementById("live-banner");
+          banner.classList.toggle("elemental-banner", isElemental);
+          document.getElementById("active-recipe-text").innerHTML = `${ingredients} <span class="arrow">→</span> ${result}`;
         }
 
-        const searchable = `#${recipeId} ${ingredients} ${result}`.toLowerCase();
+        const searchable = `${ingredients} ${result}`.toLowerCase();
         if (query && !searchable.includes(query)) continue;
 
         const tr = document.createElement("tr");
-        if (offset === 0) tr.className = "active-row";
+        if (offset === 0) tr.classList.add("active-row");
+        if (isElemental) tr.classList.add("elemental-row");
 
         tr.innerHTML = `
           <td>
             <strong>${formatLocal(slotStartMs)}</strong>
             <span class="utc-sub">${formatUTC(slotStartMs)} ${offset === 0 ? "• NOW" : `(+${offset}h)`}</span>
           </td>
-          <td><span class="badge">#${recipeId}</span></td>
-          <td>${renderFormula(ingredients, result)}</td>
+          <td>${ingredients} <span class="arrow">→</span> <strong>${result}</strong></td>
         `;
         tbody.appendChild(tr);
       }
