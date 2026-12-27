@@ -26,93 +26,7 @@
       line-height: 1.5;
       padding: 20px;
     }
-    .page-layout {
-      max-width: 1480px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 270px minmax(0, 1fr) 270px;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 1180px) {
-      .page-layout {
-        grid-template-columns: 1fr;
-        max-width: 960px;
-      }
-      .side-panel {
-        max-width: 420px;
-        margin: 0 auto;
-        width: 100%;
-      }
-    }
-    .side-panel {
-      position: sticky;
-      top: 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    @media (max-width: 1180px) {
-      .side-panel { position: static; }
-    }
-    .game-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    .game-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .game-score {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .game-canvas-wrap {
-      position: relative;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .game-controls {
-      display: flex;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .game-hint {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 34px);
-      gap: 4px;
-      justify-content: center;
-      margin-top: 2px;
-    }
-    .dpad button {
-      padding: 6px 0;
-      font-size: 0.8rem;
-    }
-    .container { width: 100%; }
+    .container { max-width: 960px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -305,113 +219,68 @@
   </style>
 </head>
 <body>
-  <div class="page-layout">
-    <!-- Left Side Mini-Game: Petal Snake -->
-    <aside class="side-panel" aria-label="Petal Snake Mini-Game">
-      <div class="game-header">
-        <span class="game-title">Petal Snake</span>
-        <span class="game-score">Score: <strong id="snake-score">0</strong> | Best: <strong id="snake-best">0</strong></span>
+  <main class="container">
+    <header>
+      <div>
+        <h1>Zorr.pro Assembler Schedule</h1>
+        <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
       </div>
-      <div class="game-canvas-wrap">
-        <canvas id="snake-canvas" width="236" height="236"></canvas>
-      </div>
-      <div class="game-controls">
-        <span class="game-hint">WASD / Arrows</span>
-        <button type="button" class="btn" id="snake-start-btn" style="padding: 5px 10px; font-size: 0.78rem;">Start / Reset</button>
-      </div>
-      <div class="dpad">
-        <div></div>
-        <button type="button" class="btn" data-dir="UP">▲</button>
-        <div></div>
-        <button type="button" class="btn" data-dir="LEFT">◀</button>
-        <button type="button" class="btn" data-dir="DOWN">▼</button>
-        <button type="button" class="btn" data-dir="RIGHT">▶</button>
-      </div>
-    </aside>
 
-    <!-- Main Center Schedule -->
-    <main class="container">
-      <header>
-        <div>
-          <h1>Zorr.pro Assembler Schedule</h1>
-          <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
-        </div>
-
-        <div class="header-controls">
-          <div class="control-group">
-            <span class="control-label">Your Time Zone</span>
-            <div class="tz-wrapper" id="tz-wrapper">
-              <input type="text" class="tz-input" id="tz-search" placeholder="Search city or GMT..." autocomplete="off" />
-              <div class="tz-dropdown" id="tz-dropdown"></div>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">Clock</span>
-            <div class="segmented" role="group" aria-label="Clock format">
-              <button type="button" id="btn-12h">12h</button>
-              <button type="button" id="btn-24h">24h</button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">Elemental Alert</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn" id="alert-toggle">Enable Alert</button>
-              <button type="button" class="btn" id="alert-test" style="display:none;">Test</button>
-            </div>
+      <div class="header-controls">
+        <div class="control-group">
+          <span class="control-label">Your Time Zone</span>
+          <div class="tz-wrapper" id="tz-wrapper">
+            <input type="text" class="tz-input" id="tz-search" placeholder="Search city or GMT..." autocomplete="off" />
+            <div class="tz-dropdown" id="tz-dropdown"></div>
           </div>
         </div>
-      </header>
 
-      <section class="live-banner" id="live-banner">
-        <div>
-          <div class="live-label">Currently Active Recipe</div>
-          <div class="live-recipe" id="active-recipe-text">Loading...</div>
-          <div class="next-elemental" id="next-elemental-text"></div>
+        <div class="control-group">
+          <span class="control-label">Clock</span>
+          <div class="segmented" role="group" aria-label="Clock format">
+            <button type="button" id="btn-12h">12h</button>
+            <button type="button" id="btn-24h">24h</button>
+          </div>
         </div>
-        <div class="countdown-box">
-          <div class="subtitle">Next rotation in</div>
-          <div class="countdown-time" id="countdown">--:--</div>
+
+        <div class="control-group">
+          <span class="control-label">Elemental Alert</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn" id="alert-toggle">Enable Alert</button>
+            <button type="button" class="btn" id="alert-test" style="display:none;">Test</button>
+          </div>
         </div>
-      </section>
+      </div>
+    </header>
 
-      <div class="controls">
-        <input type="search" id="search" placeholder="Filter by petal name (e.g. Elemental, Nuke, Yggdrasil)..." />
+    <section class="live-banner" id="live-banner">
+      <div>
+        <div class="live-label">Currently Active Recipe</div>
+        <div class="live-recipe" id="active-recipe-text">Loading...</div>
+        <div class="next-elemental" id="next-elemental-text"></div>
       </div>
+      <div class="countdown-box">
+        <div class="subtitle">Next rotation in</div>
+        <div class="countdown-time" id="countdown">--:--</div>
+      </div>
+    </section>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Time (Local / UTC)</th>
-              <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
-            </tr>
-          </thead>
-          <tbody id="schedule-body"></tbody>
-        </table>
-      </div>
-    </main>
+    <div class="controls">
+      <input type="search" id="search" placeholder="Filter by petal name (e.g. Elemental, Nuke, Yggdrasil)..." />
+    </div>
 
-    <!-- Right Side Mini-Game: Bubble Breaker -->
-    <aside class="side-panel" aria-label="Bubble Breaker Mini-Game">
-      <div class="game-header">
-        <span class="game-title">Bubble Breaker</span>
-        <span class="game-score">Score: <strong id="breakout-score">0</strong> | Best: <strong id="breakout-best">0</strong></span>
-      </div>
-      <div class="game-canvas-wrap">
-        <canvas id="breakout-canvas" width="236" height="260"></canvas>
-      </div>
-      <div class="game-controls">
-        <span class="game-hint">Mouse / ◀ ▶ Keys</span>
-        <button type="button" class="btn" id="breakout-start-btn" style="padding: 5px 10px; font-size: 0.78rem;">Start / Reset</button>
-      </div>
-      <div style="display:flex; gap:8px; justify-content:center;">
-        <button type="button" class="btn" id="paddle-left" style="flex:1; padding:6px;">◀ Left</button>
-        <button type="button" class="btn" id="paddle-right" style="flex:1; padding:6px;">Right ▶</button>
-      </div>
-    </aside>
-  </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (Local / UTC)</th>
+            <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
+          </tr>
+        </thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </div>
+  </main>
 
   <script>
     const RECIPES = {
@@ -520,7 +389,7 @@
       filteredTzs = q ? ALL_TZS.filter(z => z.label.toLowerCase().includes(q) || z.id.toLowerCase().includes(q)) : ALL_TZS;
       tzDropdown.innerHTML = "";
       highlightedIndex = -1;
-      filteredTzs.slice(0, 80).forEach((z, idx) => {
+      filteredTzs.slice(0, 80).forEach((z) => {
         const div = document.createElement("div");
         div.className = "tz-option";
         div.textContent = z.label;
@@ -767,306 +636,6 @@
     renderSchedule();
     updateClock();
     setInterval(updateClock, 1000);
-
-    // ================= MINI-GAME 1: PETAL SNAKE =================
-    (function initSnake() {
-      const canvas = document.getElementById("snake-canvas");
-      const ctx = canvas.getContext("2d");
-      const grid = 14;
-      const tile = canvas.width / grid;
-      let snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
-      let dir = { x: 1, y: 0 };
-      let nextDir = { x: 1, y: 0 };
-      let food = { x: 10, y: 7, isGold: false };
-      let score = 0;
-      let best = Number(localStorage.getItem("zorr_snake_best") || 0);
-      let running = false;
-      let gameOver = false;
-      document.getElementById("snake-best").textContent = best;
-
-      function placeFood() {
-        while (true) {
-          const fx = Math.floor(Math.random() * grid);
-          const fy = Math.floor(Math.random() * grid);
-          if (!snake.some(s => s.x === fx && s.y === fy)) {
-            food = { x: fx, y: fy, isGold: Math.random() < 0.25 };
-            break;
-          }
-        }
-      }
-
-      function resetSnake() {
-        snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
-        dir = { x: 1, y: 0 };
-        nextDir = { x: 1, y: 0 };
-        score = 0;
-        gameOver = false;
-        running = true;
-        document.getElementById("snake-score").textContent = score;
-        placeFood();
-        draw();
-      }
-
-      function setDirection(d) {
-        if (!running && !gameOver) running = true;
-        if (d === "UP" && dir.y === 0) nextDir = { x: 0, y: -1 };
-        if (d === "DOWN" && dir.y === 0) nextDir = { x: 0, y: 1 };
-        if (d === "LEFT" && dir.x === 0) nextDir = { x: -1, y: 0 };
-        if (d === "RIGHT" && dir.x === 0) nextDir = { x: 1, y: 0 };
-      }
-
-      function step() {
-        if (!running) {
-          draw();
-          return;
-        }
-        dir = nextDir;
-        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-        if (head.x < 0 || head.x >= grid || head.y < 0 || head.y >= grid || snake.some(s => s.x === head.x && s.y === head.y)) {
-          running = false;
-          gameOver = true;
-          draw();
-          return;
-        }
-        snake.unshift(head);
-        if (head.x === food.x && head.y === food.y) {
-          score += food.isGold ? 3 : 1;
-          document.getElementById("snake-score").textContent = score;
-          if (score > best) {
-            best = score;
-            localStorage.setItem("zorr_snake_best", best);
-            document.getElementById("snake-best").textContent = best;
-          }
-          placeFood();
-        } else {
-          snake.pop();
-        }
-        draw();
-      }
-
-      function draw() {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.strokeStyle = "rgba(51, 65, 85, 0.25)";
-        ctx.lineWidth = 1;
-        for (let i = 1; i < grid; i++) {
-          ctx.beginPath();
-          ctx.moveTo(i * tile, 0);
-          ctx.lineTo(i * tile, canvas.height);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(0, i * tile);
-          ctx.lineTo(canvas.width, i * tile);
-          ctx.stroke();
-        }
-
-        // Draw Petal Food
-        ctx.fillStyle = food.isGold ? "#eab308" : "#22c55e";
-        ctx.beginPath();
-        ctx.arc(food.x * tile + tile / 2, food.y * tile + tile / 2, tile * 0.36, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Draw Snake
-        snake.forEach((seg, idx) => {
-          ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7";
-          ctx.beginPath();
-          ctx.roundRect(seg.x * tile + 1.5, seg.y * tile + 1.5, tile - 3, tile - 3, 4);
-          ctx.fill();
-        });
-
-        if (!running) {
-          ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "bold 14px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(gameOver ? `Game Over (${score})` : "Click Start to Play", canvas.width / 2, canvas.height / 2);
-        }
-      }
-
-      document.getElementById("snake-start-btn").addEventListener("click", resetSnake);
-      document.querySelectorAll("[data-dir]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (gameOver) resetSnake();
-          setDirection(btn.dataset.dir);
-        });
-      });
-
-      window.addEventListener("keydown", (e) => {
-        if (document.activeElement.tagName === "INPUT") return;
-        const k = e.key.toLowerCase();
-        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
-          if (k.startsWith("arrow")) e.preventDefault();
-          if (gameOver) resetSnake();
-          if (k === "w" || k === "arrowup") setDirection("UP");
-          if (k === "s" || k === "arrowdown") setDirection("DOWN");
-          if (k === "a" || k === "arrowleft") setDirection("LEFT");
-          if (k === "d" || k === "arrowright") setDirection("RIGHT");
-        }
-      });
-
-      draw();
-      setInterval(step, 145);
-    })();
-
-    // ================= MINI-GAME 2: BUBBLE BREAKER =================
-    (function initBreakout() {
-      const canvas = document.getElementById("breakout-canvas");
-      const ctx = canvas.getContext("2d");
-      let paddleW = 56, paddleH = 8;
-      let paddleX = (canvas.width - paddleW) / 2;
-      let ballX = canvas.width / 2, ballY = canvas.height - 28;
-      let dx = 2.1, dy = -2.1;
-      const ballR = 5;
-      const rows = 4, cols = 6;
-      const brickW = 32, brickH = 12, pad = 5, offTop = 26, offLeft = 9;
-      const rowColors = ["#eab308", "#a855f7", "#38bdf8", "#22c55e"];
-      let bricks = [];
-      let score = 0;
-      let best = Number(localStorage.getItem("zorr_breakout_best") || 0);
-      let running = false;
-      let statusMsg = "Click Start to Play";
-      let leftPressed = false, rightPressed = false;
-      document.getElementById("breakout-best").textContent = best;
-
-      function buildBricks() {
-        bricks = [];
-        for (let r = 0; r < rows; r++) {
-          bricks[r] = [];
-          for (let c = 0; c < cols; c++) {
-            bricks[r][c] = { alive: true, color: rowColors[r] };
-          }
-        }
-      }
-
-      function resetBreakout() {
-        paddleX = (canvas.width - paddleW) / 2;
-        ballX = canvas.width / 2;
-        ballY = canvas.height - 28;
-        dx = (Math.random() > 0.5 ? 1 : -1) * 2.1;
-        dy = -2.1;
-        score = 0;
-        document.getElementById("breakout-score").textContent = score;
-        buildBricks();
-        running = true;
-      }
-
-      function loop() {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        let remaining = 0;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const b = bricks[r][c];
-            if (!b.alive) continue;
-            remaining++;
-            const bx = offLeft + c * (brickW + pad);
-            const by = offTop + r * (brickH + pad);
-            ctx.fillStyle = b.color;
-            ctx.beginPath();
-            ctx.roundRect(bx, by, brickW, brickH, 3);
-            ctx.fill();
-
-            if (running && ballX + ballR > bx && ballX - ballR < bx + brickW && ballY + ballR > by && ballY - ballR < by + brickH) {
-              dy = -dy;
-              b.alive = false;
-              score += (rows - r) * 5;
-              document.getElementById("breakout-score").textContent = score;
-              if (score > best) {
-                best = score;
-                localStorage.setItem("zorr_breakout_best", best);
-                document.getElementById("breakout-best").textContent = best;
-              }
-            }
-          }
-        }
-
-        if (running && remaining === 0) {
-          buildBricks();
-          dx *= 1.1;
-          dy *= 1.1;
-        }
-
-        // Paddle
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath();
-        ctx.roundRect(paddleX, canvas.height - 16, paddleW, paddleH, 4);
-        ctx.fill();
-
-        // Ball
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (running) {
-          if (leftPressed && paddleX > 0) paddleX -= 4.2;
-          if (rightPressed && paddleX < canvas.width - paddleW) paddleX += 4.2;
-
-          ballX += dx;
-          ballY += dy;
-
-          if (ballX - ballR < 0 || ballX + ballR > canvas.width) dx = -dx;
-          if (ballY - ballR < 0) dy = -dy;
-
-          if (ballY + ballR >= canvas.height - 16 && ballY - ballR <= canvas.height - 8 && ballX >= paddleX && ballX <= paddleX + paddleW) {
-            const hitPos = (ballX - (paddleX + paddleW / 2)) / (paddleW / 2);
-            dx = hitPos * 2.8;
-            dy = -Math.abs(dy);
-          } else if (ballY + ballR > canvas.height) {
-            running = false;
-            statusMsg = `Game Over (${score})`;
-          }
-        } else {
-          ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "bold 14px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(statusMsg, canvas.width / 2, canvas.height / 2);
-        }
-
-        requestAnimationFrame(loop);
-      }
-
-      document.getElementById("breakout-start-btn").addEventListener("click", resetBreakout);
-
-      canvas.addEventListener("mousemove", (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const relX = (e.clientX - rect.left) * scaleX;
-        paddleX = Math.max(0, Math.min(canvas.width - paddleW, relX - paddleW / 2));
-      });
-
-      const leftBtn = document.getElementById("paddle-left");
-      const rightBtn = document.getElementById("paddle-right");
-      leftBtn.addEventListener("mousedown", () => leftPressed = true);
-      leftBtn.addEventListener("mouseup", () => leftPressed = false);
-      leftBtn.addEventListener("mouseleave", () => leftPressed = false);
-      leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); leftPressed = true; });
-      leftBtn.addEventListener("touchend", () => leftPressed = false);
-
-      rightBtn.addEventListener("mousedown", () => rightPressed = true);
-      rightBtn.addEventListener("mouseup", () => rightPressed = false);
-      rightBtn.addEventListener("mouseleave", () => rightPressed = false);
-      rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); rightPressed = true; });
-      rightBtn.addEventListener("touchend", () => rightPressed = false);
-
-      window.addEventListener("keydown", (e) => {
-        if (document.activeElement.tagName === "INPUT") return;
-        if (e.key === "ArrowLeft") leftPressed = true;
-        if (e.key === "ArrowRight") rightPressed = true;
-      });
-      window.addEventListener("keyup", (e) => {
-        if (e.key === "ArrowLeft") leftPressed = false;
-        if (e.key === "ArrowRight") rightPressed = false;
-      });
-
-      buildBricks();
-      loop();
-    })();
   </script>
 </body>
 </html>
