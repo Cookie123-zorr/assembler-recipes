@@ -39,6 +39,64 @@
     }
     h1 { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
     .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tz-control {
+      min-width: 230px;
+    }
+    .control-group label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+      height: 38px;
+    }
+    select:focus { border-color: var(--accent); }
+    .clock-toggle {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 38px;
+    }
+    .clock-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .clock-toggle button:hover {
+      color: var(--text);
+    }
+    .clock-toggle button.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
     .live-banner {
       background: var(--active-bg);
       border: 1px solid var(--active-border);
@@ -117,7 +175,19 @@
         <h1>Zorr.pro Assembler Schedule</h1>
         <p class="subtitle">Single 55-hour rotation cycle starting from the current active hour</p>
       </div>
-      <div class="subtitle" id="tz-display"></div>
+      <div class="header-controls">
+        <div class="control-group tz-control">
+          <label for="tz-select">Your Time Zone</label>
+          <select id="tz-select"></select>
+        </div>
+        <div class="control-group">
+          <label>Clock Format</label>
+          <div class="clock-toggle" role="group" aria-label="Clock Format">
+            <button type="button" id="btn-12h">12h</button>
+            <button type="button" id="btn-24h">24h</button>
+          </div>
+        </div>
+      </div>
     </header>
 
     <section class="live-banner" id="live-banner">
@@ -139,7 +209,7 @@
       <table>
         <thead>
           <tr>
-            <th>Time (Local / UTC)</th>
+            <th id="time-col-header">Time (Selected TZ / UTC)</th>
             <th>Ingredients <span class="arrow">→</span> Crafted Item</th>
           </tr>
         </thead>
@@ -213,23 +283,141 @@
       44, 45, 46, 47, 48, 49, 1, 2, 3, 4, 50, 51, 52, 53, 54, 55
     ];
 
+    const COMMON_TIMEZONES = [
+      "UTC",
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Los_Angeles",
+      "America/Anchorage",
+      "Pacific/Honolulu",
+      "America/Toronto",
+      "America/Vancouver",
+      "America/Sao_Paulo",
+      "America/Argentina/Buenos_Aires",
+      "Europe/London",
+      "Europe/Dublin",
+      "Europe/Paris",
+      "Europe/Berlin",
+      "Europe/Madrid",
+      "Europe/Rome",
+      "Europe/Warsaw",
+      "Europe/Athens",
+      "Europe/Moscow",
+      "Africa/Cairo",
+      "Africa/Johannesburg",
+      "Asia/Dubai",
+      "Asia/Kolkata",
+      "Asia/Bangkok",
+      "Asia/Singapore",
+      "Asia/Shanghai",
+      "Asia/Hong_Kong",
+      "Asia/Taipei",
+      "Asia/Seoul",
+      "Asia/Tokyo",
+      "Australia/Perth",
+      "Australia/Adelaide",
+      "Australia/Sydney",
+      "Pacific/Auckland"
+    ];
+
+    const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    let selectedTz = localStorage.getItem("zorr_selected_tz") || detectedTz;
+    let use24Hour = localStorage.getItem("zorr_use_24h") === "true";
     let lastHourBlock = -1;
 
-    function formatLocal(ms) {
-      return new Date(ms).toLocaleString([], {
-        weekday: "short", month: "short", day: "numeric",
-        hour: "2-digit", minute: "2-digit"
+    function initControls() {
+      const select = document.getElementById("tz-select");
+      let tzList = [];
+
+      if (typeof Intl.supportedValuesOf === "function") {
+        try {
+          tzList = ["UTC", ...Intl.supportedValuesOf("timeZone").filter(tz => tz !== "UTC")];
+        } catch (e) {
+          tzList = [...COMMON_TIMEZONES];
+        }
+      } else {
+        tzList = [...COMMON_TIMEZONES];
+      }
+
+      if (!tzList.includes(detectedTz)) tzList.unshift(detectedTz);
+      if (!tzList.includes(selectedTz)) tzList.unshift(selectedTz);
+
+      tzList.forEach(tz => {
+        const opt = document.createElement("option");
+        opt.value = tz;
+        opt.textContent = tz === detectedTz ? `${tz.replace(/_/g, " ")} (Auto-detected)` : tz.replace(/_/g, " ");
+        if (tz === selectedTz) opt.selected = true;
+        select.appendChild(opt);
       });
+
+      select.addEventListener("change", (e) => {
+        selectedTz = e.target.value;
+        localStorage.setItem("zorr_selected_tz", selectedTz);
+        renderSchedule();
+      });
+
+      const btn12 = document.getElementById("btn-12h");
+      const btn24 = document.getElementById("btn-24h");
+
+      function updateToggleButtons() {
+        btn12.classList.toggle("active", !use24Hour);
+        btn24.classList.toggle("active", use24Hour);
+      }
+
+      btn12.addEventListener("click", () => {
+        use24Hour = false;
+        localStorage.setItem("zorr_use_24h", "false");
+        updateToggleButtons();
+        renderSchedule();
+      });
+
+      btn24.addEventListener("click", () => {
+        use24Hour = true;
+        localStorage.setItem("zorr_use_24h", "true");
+        updateToggleButtons();
+        renderSchedule();
+      });
+
+      updateToggleButtons();
+    }
+
+    function formatSelectedTz(ms, tz) {
+      const opts = {
+        timeZone: tz,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: !use24Hour,
+        timeZoneName: "short"
+      };
+      try {
+        return new Date(ms).toLocaleString("en-US", opts);
+      } catch (e) {
+        delete opts.timeZone;
+        return new Date(ms).toLocaleString("en-US", opts);
+      }
     }
 
     function formatUTC(ms) {
-      return new Date(ms).toISOString().slice(11, 16) + " UTC";
+      const utcTime = new Date(ms).toLocaleTimeString("en-US", {
+        timeZone: "UTC",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: !use24Hour
+      });
+      return `${utcTime} UTC`;
     }
 
     function renderSchedule() {
       const now = Date.now();
       const currentHourBlock = Math.floor(now / 3600000);
       lastHourBlock = currentHourBlock;
+
+      const shortTzLabel = selectedTz.split("/").pop().replace(/_/g, " ");
+      document.getElementById("time-col-header").textContent = `Time (${shortTzLabel} / UTC)`;
 
       const query = document.getElementById("search").value.trim().toLowerCase();
       const tbody = document.getElementById("schedule-body");
@@ -258,7 +446,7 @@
 
         tr.innerHTML = `
           <td>
-            <strong>${formatLocal(slotStartMs)}</strong>
+            <strong>${formatSelectedTz(slotStartMs, selectedTz)}</strong>
             <span class="utc-sub">${formatUTC(slotStartMs)} ${offset === 0 ? "• NOW" : `(+${offset}h)`}</span>
           </td>
           <td>${ingredients} <span class="arrow">→</span> <strong>${result}</strong></td>
@@ -280,8 +468,7 @@
       document.getElementById("countdown").textContent = `${mins}:${secs}`;
     }
 
-    document.getElementById("tz-display").textContent =
-      "Timezone: " + Intl.DateTimeFormat().resolvedOptions().timeZone;
+    initControls();
     document.getElementById("search").addEventListener("input", renderSchedule);
 
     renderSchedule();
