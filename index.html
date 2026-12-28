@@ -99,6 +99,10 @@
       color: var(--accent);
     }
     .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -106,6 +110,7 @@
       color: var(--text);
       font-size: 0.85rem;
       font-weight: 600;
+      text-decoration: none;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
     }
@@ -114,6 +119,14 @@
       background: var(--gold-bg);
       border-color: var(--gold-border);
       color: #fde047;
+    }
+    .btn-feedback {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+    .btn-feedback:hover {
+      background: var(--active-bg);
+      border-color: var(--accent);
     }
     .segmented {
       display: inline-flex;
@@ -300,6 +313,20 @@
       margin: 0 6px;
       user-select: none;
     }
+    footer {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -334,6 +361,11 @@
             <button type="button" class="btn" id="alert-test" style="display:none;">Test</button>
           </div>
         </div>
+
+        <div class="control-group">
+          <span class="control-label">Suggestions</span>
+          <a href="https://forms.gle/nc4JcK2rRzqoDhkP9" target="_blank" rel="noopener noreferrer" class="btn btn-feedback">Request Changes</a>
+        </div>
       </div>
     </header>
 
@@ -364,6 +396,11 @@
         <tbody id="schedule-body"></tbody>
       </table>
     </div>
+
+    <footer>
+      <span>Have an idea for a new feature or something you want changed on the site?</span>
+      <a href="https://forms.gle/nc4JcK2rRzqoDhkP9" target="_blank" rel="noopener noreferrer" class="btn btn-feedback">Submit Feedback Form →</a>
+    </footer>
   </main>
 
   <script>
